@@ -147,6 +147,12 @@ function openSettings(): void {
   el('settings').className = 'overlay open';
 }
 
+/** Some languages have their own font, which the browser fetches only when it is first used. */
+function fitWhenFontsLoad(): void {
+  if (document.fonts) document.fonts.ready.then(fitLabels);
+  else setTimeout(fitLabels, 3000);
+}
+
 function closeSettings(): void {
   settings = {
     lang: Number(select('setLang').value),
@@ -156,6 +162,7 @@ function closeSettings(): void {
   saveSettings(settings);
   el('settings').className = 'overlay';
   applyLabels(settings);
+  fitWhenFontsLoad();
   update();
 }
 
@@ -200,7 +207,7 @@ function start(): void {
   applyLabels(settings);
   // Measure again once the web font has replaced the fallback font.
   window.addEventListener('load', fitLabels);
-  if (document.fonts) document.fonts.ready.then(fitLabels);
+  fitWhenFontsLoad();
   el('openSettings').addEventListener('click', openSettings);
   el('closeSettings').addEventListener('click', closeSettings);
   updateLicenseBar = attachScrollbar(el('licenseBody'), el('licenseBar'), el('licenseThumb'));

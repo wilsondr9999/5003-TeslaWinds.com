@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import included from '../scripts/chinese-characters.txt?raw';
 import { bestMotion, parkedHeading, compassPoint, computeGrade, computeMotion, distanceMiles, formatBearing, windComponents } from '../src/nav';
 import { agreementValid } from '../src/license';
 import { createReporter, reportWanted } from '../src/report';
 import { parseWeather } from '../src/weather';
+import { labelsFor } from '../src/i18n';
 import { resolveSettings, settingsQuery } from '../src/settings';
 
 const at = (lat: number, lon: number, time = 0) => ({ lat, lon, time });
@@ -90,7 +92,7 @@ describe('settings', () => {
   });
   it('prefers saved settings and survives bad values', () => {
     expect(resolveSettings('{"units":1,"lang":2,"mode":1}', '?units=2&lang=5').lang).toBe(2);
-    expect(resolveSettings('nonsense', '?units=9&lang=x')).toEqual({ units: 1, lang: 1, mode: 1 });
+    expect(resolveSettings('nonsense', '?units=9&lang=99')).toEqual({ units: 1, lang: 1, mode: 1 });
   });
 });
 
@@ -139,6 +141,13 @@ describe('report from old browsers', () => {
     createReporter(false, () => {
       throw new Error('sent');
     })('gps', 'ok');
+  });
+});
+
+describe('Chinese font', () => {
+  it('has every character used in the labels', () => {
+    const used = Object.values(labelsFor(6)).join('') + '中文';
+    expect(used.split('').filter((c) => c > '\u2000' && included.indexOf(c) < 0)).toEqual([]);
   });
 });
 

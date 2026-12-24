@@ -1,7 +1,9 @@
 // Settings use the same numbers as the original site's URL parameters, so old bookmarks still work.
 
+import { LANGUAGES } from './i18n';
+
 export interface Settings {
-  lang: number; // 1 English, 2 French, 3 Norwegian, 4 Spanish, 5 German
+  lang: number; // 1 English, 2 French, 3 Norwegian, 4 Spanish, 5 German, 6 Chinese, 7 Hindi, 8 Portuguese, 9 Russian, 10 Italian
   units: number; // 1 imperial, 2 metric
   mode: number; // 1 auto, 2 day, 3 night
 }
@@ -14,7 +16,7 @@ function choice(value: unknown, max: number): number {
 }
 
 function clean(raw: { lang?: unknown; units?: unknown; mode?: unknown }): Settings {
-  return { lang: choice(raw.lang, 5), units: choice(raw.units, 2), mode: choice(raw.mode, 3) };
+  return { lang: choice(raw.lang, LANGUAGES), units: choice(raw.units, 2), mode: choice(raw.mode, 3) };
 }
 
 export function parseQuery(search: string): Record<string, string> {

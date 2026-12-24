@@ -8,7 +8,8 @@ plan energy use on a trip. It runs at [teslawinds.com](https://www.teslawinds.co
 - **Course:** a compass showing the car's course and where the wind comes from.
 - **Speed:** ground speed, and air speed (ground speed adjusted for headwind or tailwind).
 - **Elevation:** ground elevation, grade, and rate of climb or descent. Grade and rate need about 30 mph (48 km/h).
-- **Settings:** imperial or metric units; day, night or automatic display; English, French, Norwegian, Spanish or German.
+- **Settings:** imperial or metric units; day, night or automatic display; English, French, Norwegian,
+  Spanish, German, Chinese (Simplified), Hindi, Portuguese, Russian or Italian.
 
 The car's position comes from its browser, which asks for permission first. The position is sent to
 [Open-Meteo](https://open-meteo.com/) to get wind and elevation; it is not sent to the TeslaWinds server. Wind is a
@@ -44,6 +45,7 @@ Version 2 is a complete rewrite.
   calculated them from GPS positions.
 - **While parked:** shows the car's heading and the wind relative to it, if the car reports a heading.
 - **Errors:** says when GPS, wind or elevation data is missing, and removes readings that are too old.
+- **Languages:** adds Chinese, Hindi, Portuguese, Russian and Italian.
 - **Settings:** remembered by the browser. Bookmarks from version 1.x still work, but any API keys in them are ignored.
 - **Removed:** weather station name, position countdown and Google Analytics.
 - **Car pictures:** new drawings of a generic modern car, replacing the Model S.
@@ -65,6 +67,14 @@ The oldest target is MCU1, reported as WebKit 601 (about Safari 9). So:
 - `public/style.css` uses flexbox only: no CSS grid, custom properties, `min()`, `clamp()` or flex `gap`.
 - No polyfills are included. Do not use `fetch` or newer built-ins without adding one. The ES5 check catches
   new syntax, but not missing browser features.
+
+### Languages
+Labels are in `src/i18n.ts`. Those marked new have not been checked by native speakers; corrections are welcome.
+The Chinese font holds only the characters the app uses. After changing Chinese labels, `npm test` says which are
+missing. Add them to `scripts/chinese-characters.txt`, then remake both weights (500 and 700) with
+[fontTools](https://github.com/fonttools/fonttools) from the full font in the npm package `@fontsource/noto-sans-sc`:
+
+    pyftsubset noto-sans-sc-chinese-simplified-500-normal.woff --text-file=scripts/chinese-characters.txt --flavor=woff --output-file=public/fonts/noto-sans-sc-labels-500-normal.woff
 
 ### Report from old browsers
 In the MCU1 browser (`QtCarBrowser`), the app requests `report.txt` with a result in the query: `app=started&size=WxH`,
@@ -88,8 +98,8 @@ Copyright (C) 2026 Dan Wilson. Licensed under the GNU Affero General Public Lice
 agreement dialog and Settings. If you run a modified version for others, change those links in `index.html` to point to
 your own source.
 
-The Montserrat font is not covered by that license. It has its own, the SIL Open Font License
-(`public/fonts/LICENSE.txt`).
+The fonts (Montserrat, Noto Sans Devanagari and Noto Sans SC) are not covered by that license. They have their own,
+the SIL Open Font License (see the `LICENSE` files in `public/fonts`).
 
 Data credits: weather data by [Open-Meteo.com](https://open-meteo.com/)
 ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)); elevation from the Copernicus DEM GLO-90.

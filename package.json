@@ -1,0 +1,23 @@
+{
+  "name": "teslawinds",
+  "version": "2.0.0",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "test": "vitest run",
+    "build": "tsc --noEmit && vite build && node scripts/check-es5.mjs",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@babel/core": "^8.1.9",
+    "@babel/preset-env": "^8.1.5",
+    "@types/babel__core": "^7.20.5",
+    "acorn": "^8.19.2",
+    "terser": "^5.51.4",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

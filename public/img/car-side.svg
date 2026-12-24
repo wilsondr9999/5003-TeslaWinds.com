@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="280" height="100" viewBox="0 0 280 100">
+  <defs>
+    <linearGradient id="paint" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e6e8ea"/><stop offset="0.45" stop-color="#d0d3d6"/><stop offset="0.7" stop-color="#bfc3c7"/><stop offset="1" stop-color="#8f9499"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a525a"/><stop offset="1" stop-color="#1b1f23"/>
+    </linearGradient>
+    <g id="wheel">
+      <circle r="21.5" fill="#17191b"/>
+      <circle r="16.5" fill="#3a3e42" stroke="#b9bdc1" stroke-width="1.6"/>
+      <g stroke="#c9cccf" stroke-width="3.4" stroke-linecap="round">
+        <path d="M0,-4V-14.5"/><path d="M0,-4V-14.5" transform="rotate(72)"/><path d="M0,-4V-14.5" transform="rotate(144)"/><path d="M0,-4V-14.5" transform="rotate(216)"/><path d="M0,-4V-14.5" transform="rotate(288)"/>
+      </g>
+      <circle r="4.5" fill="#c9cccf"/>
+    </g>
+  </defs>
+  <!-- Wheel wells and underside -->
+  <path fill="#0c0d0e" d="M29,60H73V88H29ZM199,60H243V88H199Z"/>
+  <!-- Body, facing left -->
+  <path fill="url(#paint)" d="M11,87C5,85 3,80 3,73C3,63 5,57 12,52C27,44 46,39 64,36C87,20 112,8.500 146,8C186,7.500 224,17 254,32C262,33 268,34.500 272,37C274,40 273,44 273.500,50C277,57 277,71 275,78C274,84 271,87 264,87H243.400A24,24 0 1 0 198.600,87H73.400A24,24 0 1 0 28.600,87Z"/>
+  <!-- Windows -->
+  <path fill="url(#glass)" d="M74,37.500C95,22.500 118,14 146,13.500C181,13 213,20.500 241,33.500C236,36 228,37 218,37Z"/>
+  <path fill="none" stroke="#0a0c0e" stroke-width="3" d="M149,14L152,37"/>
+  <path fill="none" stroke="#0a0c0e" stroke-width="2" d="M208,21L217,37"/>
+  <!-- Doors, sill and handles -->
+  <g fill="none" stroke="#8a9095" stroke-width="0.800">
+    <path d="M80,38C77,50 78,66 83,79H150.500C153,66 153,50 152,37.500"/>
+    <path d="M150.500,79H191C193,66 204,55 216,48L217,37.500"/>
+    <path d="M136,46.500H147M199,46H210"/>
+  </g>
+  <path fill="none" stroke="#a4a9ad" stroke-width="1" d="M84,70C110,73.500 160,73.500 190,69"/>
+  <path fill="#26292c" d="M75,82H197L198.600,87H73.400Z"/>
+  <!-- Mirror, lights -->
+  <path fill="#c4c8cb" stroke="#7d8388" stroke-width="0.600" d="M87,38.500C87,33.500 92,32 98,33V39Z"/>
+  <path fill="#f7fbff" stroke="#8a9095" stroke-width="0.500" d="M10,54C17,49.500 27,46 37,44C33,48.500 22,53 9,56.500Z"/>
+  <path fill="#c1121f" d="M272.800,40.500C264,39.500 255,40 247,42C255,44.500 264,45.500 273.200,45.500Z"/>
+  <use xlink:href="#wheel" transform="translate(51,78.500)"/>
+  <use xlink:href="#wheel" transform="translate(221,78.500)"/>
+</svg>

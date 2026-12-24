@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TeslaWinds Car Browser Test</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+html, body { margin: 0; background: #000; color: #fff; font-family: Arial, Helvetica, sans-serif; font-size: 17px; }
+#edge { position: fixed; top: 0; right: 0; bottom: 0; left: 0; border: 4px solid #ff7f00; pointer-events: none; }
+#page { padding: 14px 24px; }
+h1 { font-size: 24px; margin: 0 0 4px; }
+p { margin: 4px 0 10px; color: #ccc; }
+table { border-collapse: collapse; width: 100%; }
+td { border-top: 1px solid #444; padding: 5px 8px; vertical-align: top; }
+td:first-child { width: 230px; color: #00aeef; }
+.good { color: #4cd964; }
+.bad { color: #ff5a50; }
+</style>
+</head>
+<body>
+<div id="page">
+<h1>TeslaWinds Car Browser Test</h1>
+<p>Allow location access if asked, wait about 30 seconds, then photograph this screen. Please also give your car's
+model, year and software version. Your coordinates are not shown here. All four edges of the orange border should be visible.</p>
+<table id="results"></table>
+</div>
+<div id="edge"></div>
+<script>
+// Deliberately written in very old Javascript, with no libraries, so that it runs
+// (and can report problems) in browsers too old for anything else.
+var rows = {};
+
+function row(name, value, state) {
+  if (!rows[name]) {
+    var tr = document.createElement('tr');
+    var label = document.createElement('td');
+    label.appendChild(document.createTextNode(name));
+    rows[name] = document.createElement('td');
+    tr.appendChild(label);
+    tr.appendChild(rows[name]);
+    document.getElementById('results').appendChild(tr);
+  }
+  rows[name].innerHTML = '';
+  rows[name].appendChild(document.createTextNode(value));
+  rows[name].className = state || '';
+}
+
+function sizes() {
+  row('Window size', window.innerWidth + ' x ' + window.innerHeight +
+    '   (screen ' + screen.width + ' x ' + screen.height + ', pixel ratio ' + (window.devicePixelRatio || '?') + ')');
+}
+
+function runs(code) {
+  try { new Function(code); return true; } catch (e) { return false; }
+}
+
+function features() {
+  var style = document.documentElement.style;
+  var list = [
+    ['flexbox', 'flexBasis' in style],
+    ['SVG', !!(document.createElementNS && document.createElementNS('http://www.w3.org/2000/svg', 'svg').createSVGRect)],
+    ['Promise', typeof Promise !== 'undefined'],
+    ['CSS grid', 'gridTemplateColumns' in style],
+    ['ES6', runs('let a = () => 1; class B {}')],
+    ['async', runs('async function f() {}')],
+    ['modules', 'noModule' in document.createElement('script')],
+    ['fetch', typeof fetch !== 'undefined']
+  ];
+  var yes = [], no = [];
+  for (var i = 0; i < list.length; i++) (list[i][1] ? yes : no).push(list[i][0]);
+  row('Supported', yes.join(', ') || 'none');
+  row('Not supported', no.join(', ') || 'none');
+}
+
+function storage() {
+  try {
+    var visits = Number(localStorage.getItem('teslawinds.test') || 0) + 1;
+    localStorage.setItem('teslawinds.test', String(visits));
+    row('Saved settings', 'Working. Visit number ' + visits + ' (should go up each time you return)', 'good');
+  } catch (e) {
+    row('Saved settings', 'Not working: ' + e, 'bad');
+  }
+}
+
+function has(v) { return typeof v === 'number' && isFinite(v) ? 'yes' : 'no'; }
+
+// Compares the car's own speed and heading with those worked out from its movement.
+var last = null;
+function compare(p, now) {
+  var c = p.coords, r = Math.PI / 180;
+  var text = 'Car says ' + (has(c.speed) === 'yes' ? (c.speed * 2.236936).toFixed(1) + ' mph' : 'no speed') +
+    ', ' + (has(c.heading) === 'yes' ? Math.round(c.heading) + ' deg' : 'no heading');
+  if (last) {
+    var north = (c.latitude - last.lat) * 69.1;
+    var east = (c.longitude - last.lon) * 69.1 * Math.cos(c.latitude * r);
+    var miles = Math.sqrt(north * north + east * east);
+    text += '. Calculated ' + (miles / ((now - last.time) / 3600000)).toFixed(1) + ' mph, ' +
+      (miles < 0.003 ? 'not moving' : Math.round((Math.atan2(east, north) / r + 360) % 360) + ' deg');
+  }
+  last = { lat: c.latitude, lon: c.longitude, time: now };
+  row('Speed check', text);
+}
+
+var fixes = 0, failures = 0, lastError = '', detail = '';
+function gps() {
+  if (!navigator.geolocation) { row('GPS', 'Not available in this browser', 'bad'); return; }
+  var begin = new Date().getTime(), done = false;
+  function again() { setTimeout(gps, 5000); }
+  function report() {
+    row('GPS', fixes + ' positions, ' + failures + ' failures' + detail + (lastError ? '; last error: ' + lastError : ''),
+      fixes ? 'good' : 'bad');
+  }
+  function fail(message) {
+    if (done) return;
+    done = true; failures++; lastError = message; report(); again();
+  }
+  setTimeout(function () { fail('no answer in 15 seconds'); }, 15000);
+  try {
+    navigator.geolocation.getCurrentPosition(function (p) {
+      if (done) return;
+      done = true; fixes++;
+      var now = new Date().getTime();
+      detail = '; took ' + (now - begin) + ' ms, accuracy ' + Math.round(p.coords.accuracy) + ' m, age ' +
+        Math.round((now - Number(p.timestamp)) / 1000) + ' s, reports speed: ' + has(p.coords.speed) +
+        ', heading: ' + has(p.coords.heading) + ', altitude: ' + has(p.coords.altitude);
+      report(); compare(p, now); again();
+    }, function (e) {
+      fail('code ' + e.code + ' ' + e.message);
+    }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+  } catch (e) { fail(String(e)); }
+}
+
+function weather() {
+  var name = 'Weather service', begin = new Date().getTime(), done = false;
+  function end(text, state) {
+    if (done) return;
+    done = true;
+    row(name, text + ' (' + (new Date().getTime() - begin) + ' ms)', state);
+  }
+  row(name, 'Testing...');
+  setTimeout(function () { end('No answer in 20 seconds', 'bad'); }, 20000);
+  try {
+    var x = new XMLHttpRequest();
+    x.onload = function () {
+      var ok = false;
+      try { ok = typeof JSON.parse(x.responseText).current.wind_speed_10m === 'number'; } catch (e) {}
+      if (x.status === 200 && ok) end('Working', 'good');
+      else end('Unexpected reply, status ' + x.status, 'bad');
+    };
+    x.onerror = function () { end('Cannot connect: no data connection, or security certificate rejected', 'bad'); };
+    // A fixed test location (Denver), not the car's position
+    x.open('GET', 'https://api.open-meteo.com/v1/forecast?latitude=39.74&longitude=-104.99&current=wind_speed_10m', true);
+    x.send();
+  } catch (e) { end('Failed: ' + e, 'bad'); }
+}
+
+row('Test version', '2, ' + location.protocol + '//' + location.host, location.protocol === 'https:' ? '' : 'bad');
+row('Browser', navigator.userAgent);
+sizes();
+window.onresize = sizes;
+features();
+storage();
+row('GPS', 'Waiting...');
+row('Speed check', 'Waiting...');
+gps();
+weather();
+</script>
+</body>
+</html>

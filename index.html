@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Tesla Winds and Elevation</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" type="image/png" sizes="32x32" href="./img/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./img/android-icon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./img/apple-icon-180x180.png">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Wind -->
+    <div class="pane">
+      <div class="head">
+        <div data-label="winds"></div>
+        <div class="big wind"><span id="windDir">---</span>&nbsp;@&nbsp;<span id="windSpeed">-.-</span> <small data-unit="speed"></small></div>
+      </div>
+      <div class="gauge">
+        <svg viewBox="0 0 400 450">
+          <defs>
+            <linearGradient id="gCross"><stop offset="0" stop-color="#9a9a00"/><stop offset="1" stop-color="#ffff00"/></linearGradient>
+            <linearGradient id="gHead"><stop offset="0" stop-color="#994c00"/><stop offset="1" stop-color="#ff7f00"/></linearGradient>
+            <linearGradient id="gTail"><stop offset="0" stop-color="#009900"/><stop offset="1" stop-color="#00ff00"/></linearGradient>
+          </defs>
+          <image x="158" y="137" width="84" height="177" xlink:href="./img/car-top.svg"/>
+          <!-- Each arrow has its tip at the origin and points along +x -->
+          <g id="arrowLeft" class="hide"><path fill="url(#gCross)" d="M0,0L-60,-30V-12H-120V12H-60V30Z"/></g>
+          <g id="arrowRight" class="hide"><path fill="url(#gCross)" d="M0,0L-60,-30V-12H-120V12H-60V30Z"/></g>
+          <g id="arrowHead" class="hide"><path fill="url(#gHead)" d="M0,0L-60,-30V-12H-120V12H-60V30Z"/></g>
+          <g id="arrowTail" class="hide"><path fill="url(#gTail)" d="M0,0L-60,-30V-12H-120V12H-60V30Z"/></g>
+          <g id="textLeft" class="side hide" transform="translate(318,190)">
+            <text data-label="crossLeft1"></text><text y="23" data-label="crossLeft2"></text>
+            <text y="54" class="num" id="crossLeft"></text><text y="78" data-unit="speed"></text>
+          </g>
+          <g id="textRight" class="side hide" transform="translate(82,190)">
+            <text data-label="crossRight1"></text><text y="23" data-label="crossRight2"></text>
+            <text y="54" class="num" id="crossRight"></text><text y="78" data-unit="speed"></text>
+          </g>
+          <g id="textHead" class="hide" transform="translate(200,345)">
+            <text data-label="headwind"></text>
+            <text y="31" class="num" id="headwind"></text><text y="55" data-unit="speed"></text>
+          </g>
+          <g id="textTail" class="hide" transform="translate(200,62)">
+            <text data-label="tailwind"></text>
+            <text y="31" class="num" id="tailwind"></text><text y="55" data-unit="speed"></text>
+          </g>
+          <text id="windError" class="error hide" x="200" y="435" data-label="windError"></text>
+        </svg>
+      </div>
+      <div class="foot"><span data-label="appTitle"></span> <span id="version"></span><br>Data: Open-Meteo.com, Copernicus DEM</div>
+    </div>
+
+    <!-- Compass -->
+    <div class="pane">
+      <div class="head">
+        <div data-label="course"></div>
+        <div class="huge" id="course">---</div>
+      </div>
+      <div class="gauge">
+        <svg viewBox="0 0 400 410">
+          <path fill="#ff0000" d="M186,2H214L200,26Z"/>
+          <image x="137" y="84" width="126" height="265" xlink:href="./img/car-top.svg"/>
+          <g id="rose">
+            <circle cx="200" cy="216" r="179" fill="none" stroke="#fff" stroke-width="7"/>
+            <g stroke="#fff" stroke-width="5">
+              <path d="M200,40V60" transform="rotate(45 200 216)"/>
+              <path d="M200,40V60" transform="rotate(135 200 216)"/>
+              <path d="M200,40V60" transform="rotate(225 200 216)"/>
+              <path d="M200,40V60" transform="rotate(315 200 216)"/>
+            </g>
+            <g class="north"><path d="M191,40H209L200,56Z"/><text x="200" y="71">N</text></g>
+            <g class="point" transform="rotate(90 200 216)"><path d="M191,40H209L200,56Z"/><text x="200" y="71">E</text></g>
+            <g class="point" transform="rotate(180 200 216)"><path d="M191,40H209L200,56Z"/><text x="200" y="71">S</text></g>
+            <g class="point" transform="rotate(270 200 216)"><path d="M191,40H209L200,56Z"/><text x="200" y="71">W</text></g>
+          </g>
+          <g id="windMark" class="hide"><path fill="#00aeef" d="M187,40H213L200,84Z"/></g>
+          <g id="gpsMessage">
+            <rect x="20" y="190" width="360" height="52" fill="#000" fill-opacity="0.85"/>
+            <text id="gpsText" class="error" x="200" y="222"></text>
+          </g>
+        </svg>
+      </div>
+      <div class="row"><span data-label="groundSpeed"></span> <b class="huge" id="groundSpeed" data-widest="000.0">-.-</b> <span data-unit="speed"></span></div>
+      <div class="row"><span data-label="airSpeed"></span> <b class="huge" id="airSpeed" data-widest="000.0">-.-</b> <span data-unit="speed"></span></div>
+    </div>
+
+    <!-- Elevation -->
+    <div class="pane">
+      <div class="head">
+        <div data-label="elevation"></div>
+        <div class="big"><span id="elevation">---</span> <small data-unit="elevation"></small></div>
+      </div>
+      <div class="gauge">
+        <svg viewBox="0 0 400 320">
+          <defs>
+            <linearGradient id="gClimb"><stop offset="0" stop-color="#ff7f00"/><stop offset="1" stop-color="#994c00"/></linearGradient>
+            <linearGradient id="gDescend"><stop offset="0" stop-color="#00ff00"/><stop offset="1" stop-color="#009900"/></linearGradient>
+          </defs>
+          <text id="elevError" class="error hide" x="200" y="24" data-label="elevError"></text>
+          <polygon id="incline" fill="#808080" points="40,190 360,190 360,195 40,195"/>
+          <g id="sideCar"><image x="60" y="90" width="280" height="100" xlink:href="./img/car-side.svg"/></g>
+          <text id="attitude" class="hide" x="200" y="290"></text>
+          <g id="lowSpeed" class="note hide">
+            <text x="200" y="272" data-label="lowSpeed1"></text>
+            <text x="200" y="294" id="lowSpeed2"></text>
+          </g>
+        </svg>
+      </div>
+      <div class="row"><span data-label="grade"></span> <b class="huge" id="grade" data-widest="-00.0">-.-</b> <span>%</span></div>
+      <div class="row"><span data-label="rate"></span> <b class="huge" id="rate" data-widest="-0000">---</b> <span data-unit="rate"></span></div>
+    </div>
+
+    <button id="openSettings" type="button" aria-label="Settings">
+      <svg viewBox="-20 -20 40 40"><g fill="#808080">
+        <circle r="10.5" fill="none" stroke="#808080" stroke-width="6"/>
+        <g id="teeth"><path d="M-3,-18H3V-11H-3Z"/><path d="M-3,-18H3V-11H-3Z" transform="rotate(45)"/><path d="M-3,-18H3V-11H-3Z" transform="rotate(90)"/><path d="M-3,-18H3V-11H-3Z" transform="rotate(135)"/><path d="M-3,-18H3V-11H-3Z" transform="rotate(180)"/><path d="M-3,-18H3V-11H-3Z" transform="rotate(225)"/><path d="M-3,-18H3V-11H-3Z" transform="rotate(270)"/><path d="M-3,-18H3V-11H-3Z" transform="rotate(315)"/></g>
+      </g></svg>
+    </button>
+  </div>
+
+  <div id="settings" class="overlay">
+    <div class="panel">
+      <div class="big" data-label="settings"></div>
+      <div class="field"><label for="setLang" data-label="language"></label>
+        <select id="setLang">
+          <option value="1">English</option><option value="2">Français</option><option value="3">Norsk</option><option value="4">Español</option><option value="5">Deutsch</option>
+        </select></div>
+      <div class="field"><label for="setUnits" data-label="units"></label>
+        <select id="setUnits"><option value="1" data-label="imperial"></option><option value="2" data-label="metric"></option></select></div>
+      <div class="field"><label for="setMode" data-label="display"></label>
+        <select id="setMode"><option value="1" data-label="auto"></option><option value="2" data-label="day"></option><option value="3" data-label="night"></option></select></div>
+      <button id="closeSettings" type="button" data-label="close"></button>
+      <div class="credits">
+        Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a>
+        (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), converted and rounded.
+        Elevation: <a href="https://doi.org/10.5270/ESA-c5d3d65">Copernicus DEM GLO-90</a>, &copy; DLR e.V. 2010-2014 and &copy; Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.<br>
+        <span data-label="appTitle"></span>: Copyright &copy; 2026 Dan Wilson. License: <a class="showLicense" href="./license.txt">GNU Affero General Public License, version 3.0 or later</a>.
+        <a href="https://github.com/wilsondr9999/5003-TeslaWinds.com" data-label="sourceCode"></a>
+      </div>
+    </div>
+  </div>
+
+  <div id="license" class="overlay" role="dialog" aria-modal="true" aria-labelledby="licenseTitle">
+    <div class="panel">
+      <div class="big" id="licenseTitle"><span data-label="appTitle"></span> <span id="licenseVersion"></span></div>
+      <div class="copyright">Copyright &copy; 2026 Dan Wilson</div>
+      <div class="terms"><span data-label="licenseHeading"></span><br>
+        <a class="showLicense" href="./license.txt">GNU Affero General Public License, version 3.0 or later</a><br>
+        <a href="https://github.com/wilsondr9999/5003-TeslaWinds.com" data-label="sourceCode"></a></div>
+      <div id="reportNote" class="gone" data-label="reportNote"></div>
+      <button id="agree" type="button" data-label="agree"></button>
+    </div>
+  </div>
+
+  <div id="licenseText" class="overlay" role="dialog" aria-modal="true" aria-label="GNU Affero General Public License">
+    <div class="panel wide">
+      <div id="licenseScroll">
+        <div id="licenseBody" tabindex="0"></div>
+        <div id="licenseBar"><div id="licenseThumb"></div></div>
+      </div>
+      <button id="closeLicense" type="button" data-label="close"></button>
+    </div>
+  </div>
+
+  <div id="dim"></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

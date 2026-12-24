@@ -1,0 +1,97 @@
+# Tesla Winds and Elevation (TeslaWinds) 2.0
+
+A web app for the browser in a Tesla. It shows how wind and terrain are affecting the car, which helps explain and
+plan energy use on a trip. It runs at [teslawinds.com](https://www.teslawinds.com).
+
+## What it does
+- **Wind:** direction and speed, split into headwind or tailwind and crosswind relative to the car.
+- **Course:** a compass showing the car's course and where the wind comes from.
+- **Speed:** ground speed, and air speed (ground speed adjusted for headwind or tailwind).
+- **Elevation:** ground elevation, grade, and rate of climb or descent. Grade and rate need about 30 mph (48 km/h).
+- **Settings:** imperial or metric units; day, night or automatic display; English, French, Norwegian, Spanish or German.
+
+The car's position comes from its browser, which asks for permission first. The position is sent to
+[Open-Meteo](https://open-meteo.com/) to get wind and elevation; it is not sent to the TeslaWinds server. Wind is a
+weather model estimate for the area, not a measurement at the car.
+
+There is nothing to install and no account or API key is needed.
+
+## Which cars it runs on
+It should run on any Tesla with a web browser, but it has only been tested on these:
+
+| Car | Tested |
+|---|---|
+| 2018 Model 3 | The app, parked and driving |
+| 2022 Model X | The app, parked |
+| 2024 Model S | Browser test page only |
+| 2026 Model X | Browser test page only |
+
+The test page (`cartest.html`) checks the features the app needs: browser version, window size, GPS, saved settings
+and the connection to the weather service. All four cars passed, with Chrome 155.
+
+Older Model S and X cars with the first touchscreen computer (MCU1) have a much older browser. The app is written to
+support it, but has not been confirmed on one yet.
+
+## Changes from version 1.x
+Version 2 is a complete rewrite.
+
+- **License:** version 1.x had no specified license. Version 2 is licensed under the GNU Affero General Public License,
+  version 3.0 or later, and asks each user to agree to it once a year.
+- **No API keys:** version 1.x needed each user's own OpenWeatherMap key and GeoNames user name. Version 2 needs neither.
+- **Data source:** wind and elevation now both come from Open-Meteo.
+- **Screen sizes:** the layout and text resize to fit the browser window. Version 1.x was a fixed 1200 x 640.
+- **Speed and course:** uses the car's own speed and heading when they agree with its movement. Version 1.x always
+  calculated them from GPS positions.
+- **While parked:** shows the car's heading and the wind relative to it, if the car reports a heading.
+- **Errors:** says when GPS, wind or elevation data is missing, and removes readings that are too old.
+- **Settings:** remembered by the browser. Bookmarks from version 1.x still work, but any API keys in them are ignored.
+- **Removed:** weather station name, position countdown and Google Analytics.
+- **Car pictures:** new drawings of a generic modern car, replacing the Model S.
+- **Technology:** static files built with TypeScript and Vite, replacing ASP.NET and jQuery.
+
+## Development
+- `npm install` once, then `npm run dev` to work on it.
+- `npm test` runs the math, weather and settings tests.
+- `npm run build` writes the site to `dist/` and fails if any script is newer than ES5.
+
+Add `?demo=1` to the address to simulate a drive near Denver at a desk. It uses live weather data.
+
+### Pages
+- `index.html`: the app. Old bookmarks work: `lang`, `units` and `mode` are kept, API keys are dropped.
+- `cartest.html`: for owners to open in their cars. Shows browser version, window size, GPS and connection results.
+
+### Old browsers
+The oldest target is MCU1, reported as WebKit 601 (about Safari 9). So:
+- `public/style.css` uses flexbox only: no CSS grid, custom properties, `min()`, `clamp()` or flex `gap`.
+- No polyfills are included. Do not use `fetch` or newer built-ins without adding one. The ES5 check catches
+  new syntax, but not missing browser features.
+
+### Report from old browsers
+In the MCU1 browser (`QtCarBrowser`), the app requests `report.txt` with a result in the query: `app=started&size=WxH`,
+`gps=ok|denied|unavailable`, `wind=ok|failed-<HTTP status, 0 if unreachable>`. Read the results in the web server's
+logs. It starts only after the user agrees, and the agreement dialog says so. The position is never sent.
+Add `?report=1` to the address to try it in any browser. The code is in `src/report.ts`.
+
+### Data
+Open-Meteo gives wind, elevation (90 m grid), sunrise and sunset in one call: every 60 seconds while moving,
+every 10 minutes while parked, and 5 minutes after a rate-limit reply. It is free for non-commercial use
+(no ads or subscriptions), up to 10,000 calls a day, and must be credited.
+
+### Deploying to IIS
+Copy the contents of `dist/` to the site folder. `default.aspx` only redirects old bookmarks and needs ASP.NET;
+on another host, redirect `/default.aspx` to `/index.html` and keep the query string.
+The site must be served over HTTPS, or browsers will not give it the car's location.
+
+## License
+Copyright (C) 2026 Dan Wilson. Licensed under the GNU Affero General Public License, version 3.0 or later: see
+[LICENSE](LICENSE). The app shows the same text from `public/license.txt` and links to this repository, from both the
+agreement dialog and Settings. If you run a modified version for others, change those links in `index.html` to point to
+your own source.
+
+The Montserrat font is not covered by that license. It has its own, the SIL Open Font License
+(`public/fonts/LICENSE.txt`).
+
+Data credits: weather data by [Open-Meteo.com](https://open-meteo.com/)
+([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)); elevation from the Copernicus DEM GLO-90.
+
+This project is not affiliated with or endorsed by Tesla, Inc.

@@ -1,0 +1,1 @@
+This file is requested by the app in old Tesla browsers. See src/report.ts.

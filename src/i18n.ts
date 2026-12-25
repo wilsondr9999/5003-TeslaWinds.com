@@ -439,6 +439,7 @@ const it: Labels = {
 // In the order of the "lang" numbers. Add new languages at the end, so that bookmarks keep working.
 const ALL = [en, fr, no, es, de, zh, hi, pt, ru, it];
 const HTML_LANG = ['en', 'fr', 'no', 'es', 'de', 'zh-CN', 'hi', 'pt-BR', 'ru', 'it'];
+export const LANGUAGE_NAMES = ['English', 'Français', 'Norsk', 'Español', 'Deutsch', '中文', 'हिन्दी', 'Português', 'Русский', 'Italiano'];
 export const LANGUAGES = ALL.length;
 
 export function labelsFor(lang: number): Labels {

@@ -23,6 +23,9 @@ export interface Model {
 
 const BASE_W = 1200;
 const BASE_H = 640;
+// For windows taller than wide
+const TALL_W = 900;
+const TALL_H = 1060;
 const CORNER_H = 50;
 const MAX_BOOST = 1.25;
 // Base sizes in rem; keep in step with style.css
@@ -62,18 +65,33 @@ function setAll(attr: string, key: string, value: string): void {
 }
 
 let boost = 1;
+let fitted = ''; // window size at the last fit
+
+function windowSize(): string {
+  return window.innerWidth + 'x' + window.innerHeight;
+}
 
 /** Scales the text to the window. Spare height goes to the bottom first, because the
- *  bottom corners of the original Model S browser cannot be seen, then to larger text. */
+ *  bottom corners of the original Model S browser cannot be seen, then to larger text.
+ *  Tall windows have their own layout, and their corners can be seen. */
 export function fitWindow(): void {
   const w = window.innerWidth || BASE_W;
   const h = window.innerHeight || BASE_H;
-  const scale = Math.min(w / BASE_W, h / BASE_H);
-  const corner = Math.min(h - BASE_H * scale, CORNER_H * scale);
+  const tall = h > w;
+  const baseH = tall ? TALL_H : BASE_H;
+  const scale = Math.min(w / (tall ? TALL_W : BASE_W), h / baseH);
+  const corner = tall ? 0 : Math.min(h - baseH * scale, CORNER_H * scale);
+  fitted = windowSize();
+  el('app').className = tall ? 'tall' : '';
   document.documentElement.style.fontSize = 16 * scale + 'px';
   el('app').style.bottom = corner + 'px';
-  boost = Math.max(1, Math.min(MAX_BOOST, (h - corner) / (BASE_H * scale)));
+  boost = Math.max(1, Math.min(MAX_BOOST, (h - corner) / (baseH * scale)));
   fitLabels();
+}
+
+/** For browsers that do not say when the size changes. MCU1 has started the app at size 0x0. */
+export function fitIfResized(): void {
+  if (windowSize() !== fitted) fitWindow();
 }
 
 function all(selector: string): HTMLElement[] {

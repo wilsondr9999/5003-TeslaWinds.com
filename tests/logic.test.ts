@@ -4,7 +4,7 @@ import { bestMotion, parkedHeading, compassPoint, computeGrade, computeMotion, d
 import { agreementValid } from '../src/license';
 import { createReporter, reportWanted } from '../src/report';
 import { parseWeather } from '../src/weather';
-import { labelsFor } from '../src/i18n';
+import { LANGUAGE_NAMES, LANGUAGES, labelsFor } from '../src/i18n';
 import { resolveSettings, settingsQuery } from '../src/settings';
 
 const at = (lat: number, lon: number, time = 0) => ({ lat, lon, time });
@@ -149,6 +149,10 @@ describe('Chinese font', () => {
     const used = Object.values(labelsFor(6)).join('') + '中文';
     expect(used.split('').filter((c) => c > '\u2000' && included.indexOf(c) < 0)).toEqual([]);
   });
+});
+
+describe('language names', () => {
+  it('has one for each language', () => expect(LANGUAGE_NAMES.length).toBe(LANGUAGES));
 });
 
 describe('license agreement', () => {

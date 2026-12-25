@@ -13,7 +13,7 @@
 <body>
   <div id="app">
     <!-- Wind -->
-    <div class="pane">
+    <div class="pane" id="windPane">
       <div class="head">
         <div data-label="winds"></div>
         <div class="big wind"><span id="windDir">---</span>&nbsp;@&nbsp;<span id="windSpeed">-.-</span> <small data-unit="speed"></small></div>
@@ -54,7 +54,7 @@
     </div>
 
     <!-- Compass -->
-    <div class="pane">
+    <div class="pane" id="compassPane">
       <div class="head">
         <div data-label="course"></div>
         <div class="huge" id="course">---</div>
@@ -88,7 +88,7 @@
     </div>
 
     <!-- Elevation -->
-    <div class="pane">
+    <div class="pane" id="elevationPane">
       <div class="head">
         <div data-label="elevation"></div>
         <div class="big"><span id="elevation">---</span> <small data-unit="elevation"></small></div>
@@ -125,13 +125,11 @@
     <div class="panel">
       <div class="big" data-label="settings"></div>
       <div class="field"><label for="setLang" data-label="language"></label>
-        <select id="setLang">
-          <option value="1">English</option><option value="2">Français</option><option value="3">Norsk</option><option value="4">Español</option><option value="5">Deutsch</option><option value="6">中文</option><option value="7">हिन्दी</option><option value="8">Português</option><option value="9">Русский</option><option value="10">Italiano</option>
-        </select></div>
+        <button id="setLang" type="button"></button></div>
       <div class="field"><label for="setUnits" data-label="units"></label>
-        <select id="setUnits"><option value="1" data-label="imperial"></option><option value="2" data-label="metric"></option></select></div>
+        <button id="setUnits" type="button"></button></div>
       <div class="field"><label for="setMode" data-label="display"></label>
-        <select id="setMode"><option value="1" data-label="auto"></option><option value="2" data-label="day"></option><option value="3" data-label="night"></option></select></div>
+        <button id="setMode" type="button"></button></div>
       <button id="closeSettings" type="button" data-label="close"></button>
       <div class="credits">
         Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a>
@@ -140,6 +138,14 @@
         <span data-label="appTitle"></span>: Copyright &copy; 2026 Dan Wilson. License: <a class="showLicense" href="./license.txt">GNU Affero General Public License, version 3.0 or later</a>.
         <a href="https://github.com/wilsondr9999/5003-TeslaWinds.com" data-label="sourceCode"></a>
       </div>
+    </div>
+  </div>
+
+  <!-- Our own list of choices: the MCU1 browser does not open the lists of <select> -->
+  <div id="picker" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+    <div class="panel">
+      <div class="big" id="pickerTitle"></div>
+      <div id="pickerList"></div>
     </div>
   </div>
 

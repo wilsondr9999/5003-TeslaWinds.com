@@ -22,16 +22,17 @@ It should run on any Tesla with a web browser, but it has only been tested on th
 
 | Car | Tested |
 |---|---|
+| Model S with MCU1 | The app, parked: GPS, wind and display work. Settings lists and the tall layout were changed afterward and not yet retested |
 | 2018 Model 3 | The app, parked and driving |
 | 2022 Model X | The app, parked |
 | 2024 Model S | Browser test page only |
 | 2026 Model X | Browser test page only |
 
 The test page (`cartest.html`) checks the features the app needs: browser version, window size, GPS, saved settings
-and the connection to the weather service. All four cars passed, with Chrome 155.
+and the connection to the weather service. The 2018 to 2026 cars above passed, with Chrome 155.
 
-Older Model S and X cars with the first touchscreen computer (MCU1) have a much older browser. The app is written to
-support it, but has not been confirmed on one yet.
+Older Model S and X cars with the first touchscreen computer (MCU1) have a much older browser, which the app is
+written to support.
 
 ## Changes from version 1.x
 Version 2 is a complete rewrite.
@@ -40,7 +41,7 @@ Version 2 is a complete rewrite.
   version 3.0 or later, and asks each user to agree to it once a year.
 - **No API keys:** version 1.x needed each user's own OpenWeatherMap key and GeoNames user name. Version 2 needs neither.
 - **Data source:** wind and elevation now both come from Open-Meteo.
-- **Screen sizes:** the layout and text resize to fit the browser window. Version 1.x was a fixed 1200 x 640.
+- **Screen sizes:** the layout and text resize to fit the browser window, with a separate layout for tall windows. Version 1.x was a fixed 1200 x 640.
 - **Speed and course:** uses the car's own speed and heading when they agree with its movement. Version 1.x always
   calculated them from GPS positions.
 - **While parked:** shows the car's heading and the wind relative to it, if the car reports a heading.
@@ -65,6 +66,8 @@ Add `?demo=1` to the address to simulate a drive near Denver at a desk. It uses 
 ### Old browsers
 The oldest target is MCU1, reported as WebKit 601 (about Safari 9). So:
 - `public/style.css` uses flexbox only: no CSS grid, custom properties, `min()`, `clamp()` or flex `gap`.
+- Do not use `<select>`: the MCU1 browser does not open its list. Settings uses its own list (`openPicker` in `main.ts`).
+- The MCU1 browser window is taller than wide (1160x1372 seen), so the app has a second layout (`.tall`).
 - No polyfills are included. Do not use `fetch` or newer built-ins without adding one. The ES5 check catches
   new syntax, but not missing browser features.
 

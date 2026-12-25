@@ -5,9 +5,11 @@ import { startDemoGps, startGps } from './gps';
 import { attachScrollbar } from './scrollbar';
 import { hasAgreed, saveAgreement } from './license';
 import { createReporter, reportWanted, sendReport } from './report';
+import { LANGUAGE_NAMES, labelsFor } from './i18n';
+import type { Settings } from './settings';
 import { loadSettings, parseQuery, saveSettings, showInUrl } from './settings';
 import type { Model } from './view';
-import { applyLabels, el, fitLabels, fitWindow, render } from './view';
+import { applyLabels, el, fitIfResized, fitLabels, fitWindow, render } from './view';
 
 const GPS_INTERVAL_MS = 5000;
 const GPS_STALE_MS = 30000;
@@ -132,19 +134,52 @@ function update(): void {
 }
 
 function tick(): void {
+  fitIfResized();
   if (fix && model.gps === 'ok' && !fetching && Date.now() >= nextFetchAt) requestData(fix);
   update();
 }
 
-function select(id: string): HTMLSelectElement {
-  return el(id) as HTMLSelectElement;
+let draft: Settings = settings; // choices made in the open settings panel
+
+/** What can be chosen for each setting, in the order of the setting's numbers (from 1). */
+function choices(key: keyof Settings): string[] {
+  const labels = labelsFor(settings.lang);
+  if (key === 'lang') return LANGUAGE_NAMES;
+  return key === 'units' ? [labels.imperial, labels.metric] : [labels.auto, labels.day, labels.night];
+}
+
+function showDraft(): void {
+  el('setLang').textContent = choices('lang')[draft.lang - 1];
+  el('setUnits').textContent = choices('units')[draft.units - 1];
+  el('setMode').textContent = choices('mode')[draft.mode - 1];
 }
 
 function openSettings(): void {
-  select('setLang').value = String(settings.lang);
-  select('setUnits').value = String(settings.units);
-  select('setMode').value = String(settings.mode);
+  draft = { lang: settings.lang, units: settings.units, mode: settings.mode };
+  showDraft();
   el('settings').className = 'overlay open';
+}
+
+/** Lists the choices for one setting. Tapping one selects it and goes back to the settings. */
+function openPicker(key: keyof Settings, title: string): void {
+  const list = el('pickerList');
+  el('pickerTitle').textContent = title.replace(/\s*[:：]$/, '');
+  list.textContent = '';
+  choices(key).forEach((name, i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = name;
+    if (draft[key] === i + 1) button.className = 'chosen';
+    button.addEventListener('click', () => {
+      draft[key] = i + 1;
+      showDraft();
+      el('picker').className = 'overlay';
+      el('settings').className = 'overlay open';
+    });
+    list.appendChild(button);
+  });
+  el('settings').className = 'overlay';
+  el('picker').className = 'overlay open';
 }
 
 /** Some languages have their own font, which the browser fetches only when it is first used. */
@@ -154,11 +189,7 @@ function fitWhenFontsLoad(): void {
 }
 
 function closeSettings(): void {
-  settings = {
-    lang: Number(select('setLang').value),
-    units: Number(select('setUnits').value),
-    mode: Number(select('setMode').value),
-  };
+  settings = draft;
   saveSettings(settings);
   el('settings').className = 'overlay';
   applyLabels(settings);
@@ -210,6 +241,9 @@ function start(): void {
   fitWhenFontsLoad();
   el('openSettings').addEventListener('click', openSettings);
   el('closeSettings').addEventListener('click', closeSettings);
+  el('setLang').addEventListener('click', () => openPicker('lang', labelsFor(settings.lang).language));
+  el('setUnits').addEventListener('click', () => openPicker('units', labelsFor(settings.lang).units));
+  el('setMode').addEventListener('click', () => openPicker('mode', labelsFor(settings.lang).display));
   updateLicenseBar = attachScrollbar(el('licenseBody'), el('licenseBar'), el('licenseThumb'));
   el('closeLicense').addEventListener('click', closeLicense);
   const links = document.querySelectorAll('.showLicense');

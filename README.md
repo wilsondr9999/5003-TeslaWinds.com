@@ -24,7 +24,7 @@ It should run on any Tesla with a web browser, but it has only been tested on th
 |---|---|
 | Model S with MCU1 | The app, parked: GPS, wind and display work. Settings lists and the tall layout were changed afterward and not yet retested |
 | 2018 Model 3 | The app, parked and driving |
-| 2022 Model X | The app, parked |
+| 2022 Model X | The app, parked and driving |
 | 2024 Model S | Browser test page only |
 | 2026 Model X | Browser test page only |
 

@@ -1,10 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import included from '../scripts/chinese-characters.txt?raw';
 import { bestMotion, parkedHeading, compassPoint, computeGrade, computeMotion, distanceMiles, formatBearing, windComponents } from '../src/nav';
 import { agreementValid } from '../src/license';
 import { createReporter, reportWanted } from '../src/report';
 import { parseWeather } from '../src/weather';
 import { LANGUAGE_NAMES, LANGUAGES, labelsFor } from '../src/i18n';
+import { startGps } from '../src/gps';
 import { resolveSettings, settingsQuery } from '../src/settings';
 
 const at = (lat: number, lon: number, time = 0) => ({ lat, lon, time });
@@ -163,5 +164,78 @@ describe('license agreement', () => {
     expect(agreementValid(String(now - 364 * day), now)).toBe(true);
     expect(agreementValid(String(now - 366 * day), now)).toBe(false);
     for (const bad of [null, '', 'x', String(now + 2 * day)]) expect(agreementValid(bad, now)).toBe(false);
+  });
+});
+
+describe('getting the position', () => {
+  const position = { timestamp: 0, coords: { latitude: 40, longitude: -105, speed: 0, heading: 90 } };
+  type Behavior = (ok: (p: unknown) => void, fail: (e: { code: number }) => void) => void;
+  const silent: Behavior = () => {};
+  const works: Behavior = (ok) => void setTimeout(() => ok(position), 5);
+
+  function run(ask: Behavior, watch: Behavior, seconds: number, page: { width?: number; hidden?: boolean } = {}) {
+    vi.useFakeTimers();
+    vi.setSystemTime(1.8e12);
+    const win = { innerWidth: page.width === undefined ? 1160 : page.width, innerHeight: 1372 };
+    const calls = { ask: [] as number[], watch: 0, cleared: 0, fixes: [] as number[], errors: 0, reports: [] as string[] };
+    const at = () => (Date.now() - 1.8e12) / 1000;
+    vi.stubGlobal('window', win);
+    vi.stubGlobal('document', { hidden: !!page.hidden });
+    vi.stubGlobal('navigator', {
+      geolocation: {
+        getCurrentPosition: (ok: never, fail: never) => (calls.ask.push(at()), ask(ok, fail)),
+        watchPosition: (ok: never, fail: never) => (watch(ok, fail), ++calls.watch),
+        clearWatch: () => calls.cleared++,
+      },
+    });
+    startGps(5000, () => calls.fixes.push(at()), () => calls.errors++, (r) => calls.reports.push(r));
+    if (page.width === 0) setTimeout(() => (win.innerWidth = 1160), 60000);
+    vi.advanceTimersByTime(seconds * 1000);
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    return calls;
+  }
+
+  it('asks every 5 seconds when the browser answers', () => {
+    const c = run(works, silent, 21);
+    expect(c.fixes.length).toBe(5);
+    expect([c.watch, c.errors, c.reports[0]]).toEqual([0, 0, 'ok&by=ask']);
+  });
+  it('switches to continuous updates when the browser never answers', () => {
+    const every = (ok: (p: unknown) => void) => void setInterval(() => ok(position), 1000);
+    const c = run(silent, every, 60);
+    expect(c.reports.slice(0, 2)).toEqual(['silent&by=ask', 'ok&by=watch']);
+    expect([c.ask.length, c.watch]).toEqual([1, 1]);
+    expect(c.fixes.length).toBeGreaterThan(7);
+    expect(c.fixes[1] - c.fixes[0]).toBeGreaterThanOrEqual(4.5);
+  });
+  it('keeps a position less than 30 seconds old if updates come only once', () => {
+    const c = run(silent, works, 200);
+    const gaps = c.fixes.slice(1).map((t, i) => t - c.fixes[i]);
+    expect(gaps.length).toBeGreaterThan(5);
+    expect(Math.max.apply(null, gaps)).toBeLessThan(30);
+    expect(c.watch - c.cleared).toBeLessThan(2);
+  });
+  it('keeps trying both ways when neither answers, and recovers', () => {
+    let tries = 0;
+    const c = run((ok, fail) => (++tries < 3 ? undefined : works(ok, fail)), silent, 80);
+    expect(c.reports.slice(0, 3)).toEqual(['silent&by=ask', 'silent&by=watch', 'silent&by=ask']);
+    expect(c.reports[c.reports.length - 1]).toBe('ok&by=ask');
+  });
+  it('waits until the page has a size', () => {
+    const c = run(works, silent, 70, { width: 0 });
+    expect(c.ask[0]).toBeGreaterThanOrEqual(60);
+    expect([c.errors, c.fixes.length > 0]).toEqual([0, true]);
+  });
+  it('waits only 10 seconds for a page that says it is hidden', () => {
+    expect(run(works, silent, 15, { hidden: true }).ask[0]).toBe(10);
+  });
+  it('reports errors and asks again', () => {
+    const c = run((_ok, fail) => fail({ code: 1 }), silent, 11);
+    expect([c.ask.length, c.watch, c.reports[0]]).toEqual([3, 0, 'denied&by=ask']);
+  });
+  it('stops a watch that fails at once', () => {
+    const c = run(silent, (_ok, fail) => fail({ code: 2 }), 13);
+    expect([c.watch, c.cleared, c.reports[1]]).toEqual([1, 1, 'error-2&by=watch']);
   });
 });

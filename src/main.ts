@@ -53,7 +53,6 @@ let windReceived = 0;
 let elevReceived = 0;
 
 function onFix(next: Fix): void {
-  report('gps', 'ok');
   if (fix && next.time <= fix.time) return; // repeat of a cached position
   const motion = fix ? bestMotion(fix, next, model.course === null ? NaN : model.course) : null;
   model.speed = motion ? motion.speed : null;
@@ -74,7 +73,6 @@ function onFix(next: Fix): void {
 }
 
 function onGpsError(error: 'denied' | 'unavailable'): void {
-  report('gps', error);
   // One missed fix is normal, so keep showing the last one until it is stale.
   if (fix && Date.now() - fixReceived < GPS_STALE_MS) return;
   model.gps = error === 'denied' ? 'denied' : 'error';
@@ -269,7 +267,7 @@ function start(): void {
 
 function run(): void {
   if (demo) startDemoGps(GPS_INTERVAL_MS, onFix);
-  else startGps(GPS_INTERVAL_MS, onFix, onGpsError);
+  else startGps(GPS_INTERVAL_MS, onFix, onGpsError, (result) => report('gps', result));
   tick();
   setInterval(tick, 1000);
   report('app', 'started&size=' + window.innerWidth + 'x' + window.innerHeight);

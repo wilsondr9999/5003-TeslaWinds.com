@@ -10,10 +10,12 @@ export function reportWanted(userAgent: string, query: Record<string, string>): 
 /** Sends each different result once, and nothing more about a subject once it has worked. */
 export function createReporter(wanted: boolean, send: (query: string) => void) {
   const sent: Record<string, boolean> = {};
+  const worked: Record<string, boolean> = {};
   return (subject: 'app' | 'gps' | 'wind', result: string): void => {
     const query = subject + '=' + result;
-    if (!wanted || sent[query] || sent[subject + '=ok']) return;
+    if (!wanted || sent[query] || worked[subject]) return;
     sent[query] = true;
+    if (/^ok/.test(result)) worked[subject] = true;
     send(query);
   };
 }

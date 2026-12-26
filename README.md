@@ -22,14 +22,15 @@ It should run on any Tesla with a web browser, but it has only been tested on th
 
 | Car | Tested |
 |---|---|
-| Model S with MCU1 | The app, parked: GPS, wind and display work. Settings lists and the tall layout were changed afterward and not yet retested |
+| Model S with MCU1 | The app, parked |
 | 2018 Model 3 | The app, parked and driving |
 | 2022 Model X | The app, parked and driving |
 | 2024 Model S | Browser test page only |
 | 2026 Model X | Browser test page only |
 
 The test page (`cartest.html`) checks the features the app needs: browser version, window size, GPS, saved settings
-and the connection to the weather service. The 2018 to 2026 cars above passed, with Chrome 155.
+and the connection to the weather service. All five cars passed: the 2018 to 2026 cars with Chrome 155, and the MCU1 car with
+its own browser.
 
 Older Model S and X cars with the first touchscreen computer (MCU1) have a much older browser, which the app is
 written to support.
@@ -64,7 +65,8 @@ Add `?demo=1` to the address to simulate a drive near Denver at a desk. It uses 
 - `cartest.html`: for owners to open in their cars. Shows browser version, window size, GPS and connection results.
 
 ### Old browsers
-The oldest target is MCU1, reported as WebKit 601 (about Safari 9). So:
+The oldest target is MCU1. Its browser calls itself WebKit 601 (about Safari 9), but one car tested in December 2026
+also supported ES6, async, modules, `fetch` and CSS grid. Other cars may have older software, so the limits stay:
 - `public/style.css` uses flexbox only: no CSS grid, custom properties, `min()`, `clamp()` or flex `gap`.
 - Do not use `<select>`: the MCU1 browser does not open its list. Settings uses its own list (`openPicker` in `main.ts`).
 - The MCU1 browser window is taller than wide (1160x1372 seen), so the app has a second layout (`.tall`).
@@ -81,8 +83,11 @@ missing. Add them to `scripts/chinese-characters.txt`, then remake both weights 
 
 ### Report from old browsers
 In the MCU1 browser (`QtCarBrowser`), the app requests `report.txt` with a result in the query: `app=started&size=WxH`,
-`gps=ok|denied|unavailable`, `wind=ok|failed-<HTTP status, 0 if unreachable>`. Read the results in the web server's
-logs. It starts only after the user agrees, and the agreement dialog says so. The position is never sent.
+`gps=<result>&by=ask|watch`, `wind=ok|failed-<HTTP status, 0 if unreachable>`. Read the results in the web server's
+logs. GPS results are
+`ok`, `denied`, `error-2` (no position), `error-3` (timeout) and `silent` (the browser never answered); `none` alone
+means it has no location feature. `ask` is one request at a time and `watch` is continuous updates, tried when `ask`
+is silent. The report starts only after the user agrees, and the agreement dialog says so. The position is never sent.
 Add `?report=1` to the address to try it in any browser. The code is in `src/report.ts`.
 
 ### Data

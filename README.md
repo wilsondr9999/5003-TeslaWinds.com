@@ -96,10 +96,50 @@ Open-Meteo gives wind, elevation (90 m grid), sunrise and sunset in one call: ev
 every 10 minutes while parked, and 5 minutes after a rate-limit reply. It is free for non-commercial use
 (no ads or subscriptions), up to 10,000 calls a day, and must be credited.
 
-### Deploying to IIS
-Copy the contents of `dist/` to the site folder. `default.aspx` only redirects old bookmarks and needs ASP.NET;
-on another host, redirect `/default.aspx` to `/index.html` and keep the query string.
-The site must be served over HTTPS, or browsers will not give it the car's location.
+### Deploying
+The app is only static files, so any web server works. The site must be served over HTTPS, or browsers will not give it
+the car's location. To support MCU1 cars, allow TLS 1.2 and use an RSA certificate.
+
+teslawinds.com uses Nginx. Copy the contents of `dist/` to the site folder, leaving out `web.config` and `default.aspx`,
+which are only for IIS. The main settings, with example names and paths:
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name example.com;
+    ssl_certificate     /etc/letsencrypt/live/example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/example.com/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    root /var/www/teslawinds;
+    index index.html;
+
+    # Browsers check for new files on each visit, so cars pick up updates.
+    add_header Cache-Control "no-cache";
+
+    gzip on;
+    gzip_types text/css application/javascript image/svg+xml;
+
+    # Old bookmarks: keep the settings in the query string.
+    location ~* ^/default\.aspx$ {
+        return 301 /index.html$is_args$args;
+    }
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}
+
+# Send HTTP to HTTPS, keeping the full address.
+server {
+    listen 80;
+    server_name example.com;
+    return 301 https://$host$request_uri;
+}
+```
+
+On IIS, copy everything in `dist/`. `web.config` sets the default page and caching, and `default.aspx` redirects old
+bookmarks (it needs ASP.NET).
 
 ## License
 Copyright (C) 2026 Dan Wilson. Licensed under the GNU Affero General Public License, version 3.0 or later: see

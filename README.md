@@ -69,6 +69,7 @@ The oldest target is MCU1. Its browser calls itself WebKit 601 (about Safari 9),
 also supported ES6, async, modules, `fetch` and CSS grid. Other cars may have older software, so the limits stay:
 - `public/style.css` uses flexbox only: no CSS grid, custom properties, `min()`, `clamp()` or flex `gap`.
 - Do not use `<select>`: the MCU1 browser does not open its list. Settings uses its own list (`openPicker` in `main.ts`).
+  Taps are ignored for 0.8 seconds when a list opens or closes, because the next dialog appears under the finger.
 - The MCU1 browser window is taller than wide (1160x1372 seen), so the app has a second layout (`.tall`).
 - No polyfills are included. Do not use `fetch` or newer built-ins without adding one. The ES5 check catches
   new syntax, but not missing browser features.

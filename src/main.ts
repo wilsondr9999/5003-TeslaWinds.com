@@ -21,6 +21,7 @@ const RATE_LIMIT_INTERVAL_S = 300;
 const PARKED_MI = 0.1;
 const DATA_STALE_MS = 30 * 60000;
 const TWILIGHT_MS = 15 * 60000;
+const TAP_DELAY_MS = 800;
 
 let settings = loadSettings();
 const query = parseQuery(location.search);
@@ -158,7 +159,9 @@ function openSettings(): void {
   el('settings').className = 'overlay open';
 }
 
-/** Lists the choices for one setting. Tapping one selects it and goes back to the settings. */
+let dialogChanged = 0; // when the settings and a list last changed places
+
+/** Lists the choices for one setting. Tapping one selects it; Close goes back to the settings. */
 function openPicker(key: keyof Settings, title: string): void {
   const list = el('pickerList');
   el('pickerTitle').textContent = title.replace(/\s*[:：]$/, '');
@@ -171,13 +174,27 @@ function openPicker(key: keyof Settings, title: string): void {
     button.addEventListener('click', () => {
       draft[key] = i + 1;
       showDraft();
-      el('picker').className = 'overlay';
-      el('settings').className = 'overlay open';
+      for (let j = 0; j < list.children.length; j++) list.children[j].className = j === i ? 'chosen' : '';
     });
     list.appendChild(button);
   });
   el('settings').className = 'overlay';
   el('picker').className = 'overlay open';
+  dialogChanged = Date.now();
+}
+
+/** Each dialog appears under the finger: a double tap on "Language" used to choose French, and one
+ *  on the list's Close would open a link in the settings. */
+function ignoreEarlyTap(event: Event): void {
+  if (Math.abs(Date.now() - dialogChanged) >= TAP_DELAY_MS) return;
+  event.preventDefault();
+  event.stopPropagation();
+}
+
+function closePicker(): void {
+  el('picker').className = 'overlay';
+  el('settings').className = 'overlay open';
+  dialogChanged = Date.now();
 }
 
 /** Some languages have their own font, which the browser fetches only when it is first used. */
@@ -242,6 +259,9 @@ function start(): void {
   el('setLang').addEventListener('click', () => openPicker('lang', labelsFor(settings.lang).language));
   el('setUnits').addEventListener('click', () => openPicker('units', labelsFor(settings.lang).units));
   el('setMode').addEventListener('click', () => openPicker('mode', labelsFor(settings.lang).display));
+  el('picker').addEventListener('click', ignoreEarlyTap, true);
+  el('settings').addEventListener('click', ignoreEarlyTap, true);
+  el('closePicker').addEventListener('click', closePicker);
   updateLicenseBar = attachScrollbar(el('licenseBody'), el('licenseBar'), el('licenseThumb'));
   el('closeLicense').addEventListener('click', closeLicense);
   const links = document.querySelectorAll('.showLicense');
